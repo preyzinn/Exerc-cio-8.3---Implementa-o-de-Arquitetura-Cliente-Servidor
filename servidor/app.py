@@ -1,12 +1,8 @@
-from flask import Flask, render_template, request, jsonify
+from flask import Flask, request, jsonify
 from servidor.livros import biblioteca
 from servidor.filtros import filtrar_autors, filtrar_ano, filtrar_titulo, aleatorio
 
 app = Flask(__name__)
-
-@app.route("/")
-def index():
-    return render_template("index.html")
 
 @app.route("/filtrar")
 def filtrar():
@@ -29,5 +25,10 @@ def filtrar():
 def livro_aleatorio():
     return jsonify(aleatorio())
 
+@app.route("/receber", methods=["POST"])
+def receber():
+    dados = request.json
+    return jsonify({"status": "ok", "dados": dados})
+
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(port=5050, debug=True)
