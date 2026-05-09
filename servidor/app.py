@@ -1,21 +1,34 @@
 from flask import Flask, request, jsonify
+from flask_cors import CORS
+
 from servidor.livros import biblioteca
-from servidor.filtros import filtrar_autors, filtrar_ano, filtrar_titulo, aleatorio
+from servidor.filtros import (
+    filtrar_autors,
+    filtrar_ano,
+    filtrar_titulo,
+    aleatorio
+)
 
 app = Flask(__name__)
+CORS(app)
 
-@app.route("/filtrar")
+@app.route("/filtrar", methods=["POST"])
 def filtrar():
+
+    dados = request.json
+
     resultado = biblioteca
 
-    autor = request.args.get("autor")
-    titulo = request.args.get("titulo")
-    ano = request.args.get("ano")
+    autor = dados.get("autor")
+    titulo = dados.get("titulo")
+    ano = dados.get("ano")
 
     if autor:
         resultado = filtrar_autors(resultado, autor)
+
     if titulo:
         resultado = filtrar_titulo(resultado, titulo)
+
     if ano:
         resultado = filtrar_ano(resultado, ano)
 
@@ -24,11 +37,6 @@ def filtrar():
 @app.route("/aleatorio")
 def livro_aleatorio():
     return jsonify(aleatorio())
-
-@app.route("/receber", methods=["POST"])
-def receber():
-    dados = request.json
-    return jsonify({"status": "ok", "dados": dados})
 
 if __name__ == "__main__":
     app.run(port=5050, debug=True)
